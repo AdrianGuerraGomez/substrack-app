@@ -1,6 +1,7 @@
 import { InboxIcon, PlusIcon, SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { PageHeader } from '@/components/layout/page-header'
+import { SampleDataBanner } from '@/components/layout/sample-data-banner'
 import { usePaymentDialogs } from '@/components/payments/payment-dialogs-context'
 import { LIST_GRID, PaymentListItem } from '@/components/payments/payment-list-item'
 import { Button } from '@/components/ui/button'
@@ -65,6 +66,8 @@ export function PaymentsPage() {
           </Button>
         }
       />
+
+      <SampleDataBanner />
 
       <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">

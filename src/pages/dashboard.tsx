@@ -2,13 +2,16 @@ import { addDays, addMonths, endOfMonth, format, startOfMonth } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { CalendarClockIcon, LayersIcon, RepeatIcon, WalletIcon } from 'lucide-react'
 import { useMemo } from 'react'
+import { EmptyDashboard } from '@/components/dashboard/empty-dashboard'
 import { MonthlySummary, type MonthTotal } from '@/components/dashboard/monthly-summary'
+import { OverdueCard } from '@/components/dashboard/overdue-card'
 import { StatCard } from '@/components/dashboard/stat-card'
 import { UpcomingList } from '@/components/dashboard/upcoming-list'
 import { PageHeader } from '@/components/layout/page-header'
+import { SampleDataBanner } from '@/components/layout/sample-data-banner'
 import { capitalize, formatDate, parseISODate, relativeDay, toISODate, todayISO } from '@/lib/dates'
 import { formatCurrency } from '@/lib/format'
-import { chargesBetween, monthlyEquivalent, sumCharges } from '@/lib/schedule'
+import { chargesBetween, isOverdue, monthlyEquivalent, sumCharges } from '@/lib/schedule'
 import { usePayments } from '@/store/payments-context'
 import type { PaymentType } from '@/types/payment'
 
@@ -44,8 +47,11 @@ export function DashboardPage() {
       }
     })
 
+    const overdue = active.filter((p) => isOverdue(p, today)).sort((a, b) => a.nextChargeDate.localeCompare(b.nextChargeDate))
+
     return {
       today,
+      overdue,
       committed,
       pending,
       upcoming,
@@ -60,9 +66,21 @@ export function DashboardPage() {
   const next = data.upcoming[0]
   const greeting = capitalize(formatDate(data.today, "EEEE, d 'de' MMMM"))
 
+  if (payments.length === 0) {
+    return (
+      <>
+        <PageHeader title="Dashboard" description={greeting} />
+        <EmptyDashboard />
+      </>
+    )
+  }
+
   return (
     <>
       <PageHeader title="Dashboard" description={greeting} />
+      <SampleDataBanner />
+
+      <OverdueCard payments={data.overdue} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard

@@ -1,14 +1,17 @@
-import { MoreHorizontalIcon, PauseIcon, PencilIcon, PlayIcon, Trash2Icon } from 'lucide-react'
-import { toast } from 'sonner'
+import { CheckIcon, CopyIcon, EyeIcon, MoreHorizontalIcon, PauseIcon, PencilIcon, PlayIcon, Trash2Icon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { usePayments } from '@/store/payments-context'
+import { todayISO } from '@/lib/dates'
+import { isOverdue } from '@/lib/schedule'
 import type { Payment } from '@/types/payment'
 import { usePaymentDialogs } from './payment-dialogs-context'
+import { usePaymentCommands } from './use-payment-commands'
 
 export function PaymentActions({ payment }: { payment: Payment }) {
-  const { togglePause } = usePayments()
-  const { openEdit, confirmDelete } = usePaymentDialogs()
+  const { openEdit, openDetail, confirmDelete } = usePaymentDialogs()
+  const { markPaid, settle, pause, duplicate } = usePaymentCommands()
+  const active = payment.status === 'active'
+  const overdue = isOverdue(payment, todayISO())
 
   return (
     <DropdownMenu>
@@ -18,25 +21,23 @@ export function PaymentActions({ payment }: { payment: Payment }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        {active && (
+          <DropdownMenuItem onSelect={() => (overdue ? settle(payment) : markPaid(payment))}>
+            <CheckIcon /> {overdue ? 'Confirmar cobros vencidos' : 'Marcar como pagado'}
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem onSelect={() => openDetail(payment)}>
+          <EyeIcon /> Ver detalle
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => openEdit(payment)}>
           <PencilIcon /> Editar
         </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => openEdit(duplicate(payment))}>
+          <CopyIcon /> Duplicar
+        </DropdownMenuItem>
         {payment.status !== 'finished' && (
-          <DropdownMenuItem
-            onSelect={() => {
-              togglePause(payment.id)
-              toast(payment.status === 'active' ? `${payment.name} pausado` : `${payment.name} reanudado`)
-            }}
-          >
-            {payment.status === 'active' ? (
-              <>
-                <PauseIcon /> Pausar
-              </>
-            ) : (
-              <>
-                <PlayIcon /> Reanudar
-              </>
-            )}
+          <DropdownMenuItem onSelect={() => pause(payment)}>
+            {active ? <PauseIcon /> : <PlayIcon />} {active ? 'Pausar' : 'Reanudar'}
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />

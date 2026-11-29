@@ -16,6 +16,11 @@ export interface Payment {
   /** Solo para frecuencia personalizada: cada `customEvery` `customUnit`. */
   customEvery?: number
   customUnit?: CustomUnit
+  /**
+   * Día del mes en que se cobra (1-31). Mantiene el día original aunque un mes
+   * sea más corto: 31 ene → 28 feb → 31 mar. Si falta, se usa el día de `nextChargeDate`.
+   */
+  billingDay?: number
   endDate?: ISODate
   /** Solo financiaciones. */
   totalInstallments?: number

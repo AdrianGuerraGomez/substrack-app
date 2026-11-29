@@ -32,7 +32,7 @@ src/
 ## Fases
 
 1. ✅ Diseño visual y estructura de la interfaz
-2. Dashboard y CRUD de pagos
+2. ✅ Dashboard y CRUD de pagos
 3. Integración con Supabase (auth + RLS)
 4. Cálculo automático de cobros y financiaciones
 5. Bot de Telegram

@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { createMockPayments } from '@/data/mock'
+import { createMockPayments, isSamplePayment } from '@/data/mock'
+import { todayISO } from '@/lib/dates'
+import { rollForward } from '@/lib/schedule'
 import type { Payment, PaymentInput } from '@/types/payment'
 
 /**
@@ -8,24 +10,32 @@ import type { Payment, PaymentInput } from '@/types/payment'
  */
 interface PaymentsContextValue {
   payments: Payment[]
+  /** Hay datos de ejemplo cargados. */
+  hasSampleData: boolean
   addPayment: (input: PaymentInput) => Payment
   updatePayment: (id: string, input: PaymentInput) => void
+  /** Sustituye un pago completo (marcar pagado, deshacer…). Si no existe, lo vuelve a insertar. */
+  replacePayment: (payment: Payment) => void
   removePayment: (id: string) => void
   togglePause: (id: string) => void
-  getPayment: (id: string) => Payment | undefined
+  loadSampleData: () => void
+  removeSampleData: () => void
 }
 
-const STORAGE_KEY = 'subtrack-payments-v1'
+const STORAGE_KEY = 'subtrack-payments-v2'
 const PaymentsContext = createContext<PaymentsContextValue | null>(null)
 
 function loadInitial(): Payment[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) return JSON.parse(raw) as Payment[]
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed)) return parsed as Payment[]
+    }
   } catch {
-    /* almacenamiento no disponible */
+    /* almacenamiento no disponible o datos corruptos */
   }
-  return createMockPayments()
+  return []
 }
 
 export function PaymentsProvider({ children }: { children: ReactNode }) {
@@ -49,6 +59,10 @@ export function PaymentsProvider({ children }: { children: ReactNode }) {
     setPayments((prev) => prev.map((p) => (p.id === id ? { ...p, ...input } : p)))
   }, [])
 
+  const replacePayment = useCallback((payment: Payment) => {
+    setPayments((prev) => (prev.some((p) => p.id === payment.id) ? prev.map((p) => (p.id === payment.id ? payment : p)) : [...prev, payment]))
+  }, [])
+
   const removePayment = useCallback((id: string) => {
     setPayments((prev) => prev.filter((p) => p.id !== id))
   }, [])
@@ -57,16 +71,26 @@ export function PaymentsProvider({ children }: { children: ReactNode }) {
     setPayments((prev) =>
       prev.map((p) => {
         if (p.id !== id || p.status === 'finished') return p
-        return { ...p, status: p.status === 'active' ? 'paused' : 'active' }
+        if (p.status === 'active') return { ...p, status: 'paused' }
+        // Al reanudar, los cobros que caían durante la pausa no se produjeron.
+        return { ...rollForward(p, todayISO()), status: 'active' }
       }),
     )
   }, [])
 
-  const getPayment = useCallback((id: string) => payments.find((p) => p.id === id), [payments])
+  const loadSampleData = useCallback(() => {
+    setPayments((prev) => [...prev.filter((p) => !isSamplePayment(p)), ...createMockPayments()])
+  }, [])
+
+  const removeSampleData = useCallback(() => {
+    setPayments((prev) => prev.filter((p) => !isSamplePayment(p)))
+  }, [])
+
+  const hasSampleData = payments.some(isSamplePayment)
 
   const value = useMemo(
-    () => ({ payments, addPayment, updatePayment, removePayment, togglePause, getPayment }),
-    [payments, addPayment, updatePayment, removePayment, togglePause, getPayment],
+    () => ({ payments, hasSampleData, addPayment, updatePayment, replacePayment, removePayment, togglePause, loadSampleData, removeSampleData }),
+    [payments, hasSampleData, addPayment, updatePayment, replacePayment, removePayment, togglePause, loadSampleData, removeSampleData],
   )
 
   return <PaymentsContext.Provider value={value}>{children}</PaymentsContext.Provider>

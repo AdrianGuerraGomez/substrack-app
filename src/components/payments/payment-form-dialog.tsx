@@ -75,6 +75,7 @@ function validate(s: FormState): { errors: Errors; input?: PaymentInput } {
       amount: Math.round(amount * 100) / 100,
       type: s.type,
       nextChargeDate: s.nextChargeDate,
+      billingDay: Number(s.nextChargeDate.slice(8, 10)),
       frequency: s.frequency,
       customEvery: s.frequency === 'custom' ? customEvery : undefined,
       customUnit: s.frequency === 'custom' ? s.customUnit : undefined,
