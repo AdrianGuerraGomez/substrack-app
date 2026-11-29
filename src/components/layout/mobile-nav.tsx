@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { Logo } from './logo'
 import { NAV_ITEMS } from './nav-items'
 import { ThemeToggleButton } from './theme-toggle'
+import { MobileUserMenu } from './user-menu'
 
 const SHORT_LABELS: Record<string, string> = { '/': 'Inicio', '/pagos': 'Pagos', '/calendario': 'Calendario' }
 
@@ -12,7 +13,10 @@ export function MobileTopBar() {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/85 px-4 backdrop-blur-lg lg:hidden">
       <Logo />
-      <ThemeToggleButton />
+      <div className="flex items-center gap-1">
+        <ThemeToggleButton />
+        <MobileUserMenu />
+      </div>
     </header>
   )
 }

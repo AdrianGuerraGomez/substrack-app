@@ -27,6 +27,8 @@ export interface Payment {
   remainingInstallments?: number
   status: PaymentStatus
   notes?: string
+  /** Pago creado con «Probar con datos de ejemplo». */
+  isSample?: boolean
   createdAt: string
 }
 

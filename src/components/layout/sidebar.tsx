@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { Logo } from './logo'
 import { NAV_ITEMS } from './nav-items'
 import { ThemeSwitcher } from './theme-toggle'
+import { SidebarUser } from './user-menu'
 
 export function Sidebar() {
   const { openCreate } = usePaymentDialogs()
@@ -48,6 +49,7 @@ export function Sidebar() {
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Recibe un aviso antes de cada cobro. Disponible próximamente.</p>
         </div>
         <ThemeSwitcher />
+        <SidebarUser />
       </div>
     </aside>
   )

@@ -2,10 +2,8 @@ import { addDays } from 'date-fns'
 import { parseISODate, toISODate, todayISO } from '@/lib/dates'
 import type { Payment } from '@/types/payment'
 
-const SAMPLE_PREFIX = 'sample-'
-
 export function isSamplePayment(p: Payment): boolean {
-  return p.id.startsWith(SAMPLE_PREFIX)
+  return p.isSample === true
 }
 
 /** Datos de ejemplo relativos a hoy, para probar la aplicación sin introducir pagos reales. */
@@ -29,5 +27,5 @@ export function createMockPayments(): Payment[] {
     { name: 'Portátil', amount: 75, type: 'financing', frequency: 'monthly', nextChargeDate: inDays(-30), status: 'finished', totalInstallments: 12, remainingInstallments: 0 },
   ]
 
-  return base.map((p, i) => ({ ...p, id: `${SAMPLE_PREFIX}${i + 1}`, createdAt }))
+  return base.map((p) => ({ ...p, id: crypto.randomUUID(), isSample: true, createdAt }))
 }
